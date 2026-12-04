@@ -271,45 +271,8 @@ export function Header({books, active}: {books: Book[]; active?: string}) {
 /* Подвал                                                              */
 /* ------------------------------------------------------------------ */
 
-export function Footer() {
-  return <footer className="site-footer">
-    <div className="footer-inner">
-      <div className="footer-top">
-        <div>
-          <Link href="/" className="brand"><Emblem/><span className="brand-name">Святые Рабы<small>КОМАНДА ПЕРЕВОДЧИКОВ</small></span></Link>
-          <p className="footer-motto">Читаем сами. Переводим для вас.</p>
-        </div>
-        <div>
-          <h3>Библиотека</h3>
-          <ul>
-            <li><Link href="/catalog">Все переводы</Link></li>
-            <li><Link href="/updates">Свежие главы</Link></li>
-            <li><Link href="/shelf">Моя полка</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h3>Команда</h3>
-          <ul>
-            <li><Link href="/about">Участники</Link></li>
-            <li><a href={TEAM_URL} target="_blank" rel="noreferrer">RanobeLib</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3>Связь</h3>
-          <ul>
-            <li><a href={TELEGRAM_URL} target="_blank" rel="noreferrer">Telegram · @passivkii</a></li>
-          </ul>
-        </div>
-      </div>
-      <span className="footer-wordmark" aria-hidden="true">Святые рабы<b>.</b></span>
-      <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} Святые Рабы</span>
-        <span>Авторы произведений указаны на страницах новелл.</span>
-        <span>18+</span>
-      </div>
-    </div>
-  </footer>;
-}
+import {Footer} from './Footer';
+export {Footer};
 
 /* ------------------------------------------------------------------ */
 /* Карточки                                                            */
@@ -525,6 +488,6 @@ export default function Library({view, books}: {view: View; books: Book[]}) {
 
       {view === 'about' && <AboutTeam/>}
     </main>
-    <Footer/>
+    <Footer books={books}/>
   </div>;
 }

@@ -246,7 +246,7 @@ export function AboutTeam() {
     </PageHero>
     <TeamSection full/>
     <section className="team-story" aria-labelledby="team-story-title">
-      <div className="team-portrait"><img src="/covers/team.jpg" alt="Аватар команды Святые Рабы" width="375" height="528" loading="lazy"/></div>
+      <div className="team-portrait"><Frame accent="#c9463a"><img src="/covers/team.jpg" alt="Аватар команды Святые Рабы" width="900" height="1267" loading="lazy"/></Frame></div>
       <div className="team-story-copy">
         <p className="eyebrow">Наша библиотека</p>
         <h2 id="team-story-title">Общая <em>одержимость.</em></h2>

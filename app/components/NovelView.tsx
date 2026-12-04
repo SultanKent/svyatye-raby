@@ -226,7 +226,7 @@ export default function NovelView({book, books}: {book: Novel; books: Book[]}) {
         <p className="source-footnote">{plural(book.chapterCount)} в ветке перевода. <a className="text-link" href={book.sourceUrl} target="_blank" rel="noreferrer">Страница на RanobeLib <ExternalLink size={13}/></a></p>
       </div>
     </main>
-    <Footer/>
+    <Footer books={books}/>
     {toast && <div className="toast" role="status"><Check size={16}/>{toast}</div>}
   </div>;
 }

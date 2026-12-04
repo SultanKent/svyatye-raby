@@ -284,9 +284,11 @@
 .team-page-heading > .ink-trace { width: 260px; right: 22%; top: 0; opacity: .3; transform: rotate(-14deg); z-index: -1; }
 .team-section-full { margin-top: 0; }
 .team-story { position: relative; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(40px, 7vw, 100px); align-items: center; margin-top: clamp(72px, 9vw, 120px); padding-right: 56px; }
-.team-portrait { position: relative; max-width: 380px; }
-.team-portrait::after { content: ''; position: absolute; inset: 20px -20px -20px 20px; border: 1px solid var(--accent); opacity: .5; z-index: -1; }
-.team-portrait > img { width: 100%; height: auto; filter: saturate(.75); }
+.team-portrait { position: relative; max-width: 400px; }
+.team-portrait::after { display: none; }
+.team-portrait .frame { transform: rotate(-1.5deg); }
+.team-portrait img { width: 100%; height: auto; }
+.team-portrait > img { width: 100%; height: auto; }
 .team-story-copy h2 { font: 500 clamp(44px, 5vw, 72px)/.98 var(--font-display); text-transform: uppercase; letter-spacing: -.02em; color: var(--text-strong); margin: 18px 0 26px; }
 .team-story-copy h2 em { font-family: var(--font-script); font-style: italic; text-transform: none; color: var(--accent); letter-spacing: -.01em; }
 .team-story-copy > p:not(.eyebrow) { font-size: 17px; line-height: 1.8; color: var(--muted); margin-top: 14px; max-width: 560px; }
