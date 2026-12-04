@@ -1,14 +1,13 @@
 'use client';
 
 import {useEffect, useRef, useState} from 'react';
-import type {CSSProperties} from 'react';
+import type {CSSProperties, PointerEvent as ReactPointerEvent, ReactNode} from 'react';
 import {ArrowRight, ArrowUpRight, BookOpen, MessageCircle, Pause, Play, Shuffle} from 'lucide-react';
 import Link from './SiteLink';
 import type {Book, Reading} from '@/lib/types';
 import {TEAM_URL, TELEGRAM_URL} from '@/lib/types';
 import {plural, readStore, writeStore} from '@/lib/browser-store';
-import {BACKDROPS, CoverWall, Embers, Sigil} from './Backdrops';
-import type {BackdropKind} from './Backdrops';
+import {CoverWall, Embers} from './Backdrops';
 import team from '@/data/team.json';
 import atmospheres from '@/data/atmospheres.json';
 
@@ -39,39 +38,30 @@ function latestReading(books: Book[], progress: Record<string, Reading>) {
     .sort((a, b) => b.updatedAt - a.updatedAt)[0];
 }
 
+function useStillMotion() {
+  const [paused, setPaused] = useState(false);
+  useEffect(() => setPaused(readStore<boolean>('still-wall', false)), []);
+  const toggle = () => {
+    setPaused(!paused);
+    writeStore('still-wall', !paused);
+  };
+  return [paused, toggle] as const;
+}
+
 /* ------------------------------------------------------------------ */
-/* Первый экран                                                        */
+/* Первый экран главной: стена обложек с фонарём                        */
 /* ------------------------------------------------------------------ */
 
 export function LibraryHero({books, progress = {}}: {books: Book[]; progress?: Record<string, Reading>}) {
   const hero = useRef<HTMLElement>(null);
-  const [paused, setPaused] = useState(false);
-  const [kind, setKind] = useState<BackdropKind>('covers');
+  const [paused, togglePaused] = useStillMotion();
   const recent = latestReading(books, progress);
   const totalChapters = books.reduce((sum, book) => sum + (book.chapterCount || 0), 0);
   const recentBook = recent ? books.find(book => book.id === recent.id) : undefined;
 
-  useEffect(() => {
-    setPaused(readStore<boolean>('still-wall', false));
-    const fromUrl = new URLSearchParams(window.location.search).get('bg') as BackdropKind | null;
-    const stored = readStore<BackdropKind>('backdrop', 'covers');
-    const next = fromUrl && BACKDROPS.some(item => item.key === fromUrl) ? fromUrl : stored;
-    if (BACKDROPS.some(item => item.key === next)) setKind(next);
-  }, []);
-
-  function choose(next: BackdropKind) {
-    setKind(next);
-    writeStore('backdrop', next);
-    const url = new URL(window.location.href);
-    url.searchParams.set('bg', next);
-    window.history.replaceState(null, '', url);
-  }
-
-  return <section ref={hero} className={`hero hero-${kind}${paused ? ' hero-still' : ''}`} aria-labelledby="hero-title">
+  return <section ref={hero} className={`hero hero-covers${paused ? ' hero-still' : ''}`} aria-labelledby="hero-title">
     <div className="hero-backdrop">
-      {kind === 'covers' && <CoverWall books={books} paused={paused} host={hero}/>}
-      {kind === 'embers' && <Embers paused={paused}/>}
-      {kind === 'sigil' && <Sigil paused={paused} host={hero}/>}
+      <CoverWall books={books} paused={paused} host={hero}/>
       <div className="hero-vignette"/>
     </div>
 
@@ -101,22 +91,36 @@ export function LibraryHero({books, progress = {}}: {books: Book[]; progress?: R
         <div><dt>глав в наших ветках</dt><dd>{totalChapters.toLocaleString('ru-RU')}</dd></div>
         <div><dt>участников</dt><dd>{String(team.members.length).padStart(2, '0')}</dd></div>
       </dl>
-      <button
-        className="hero-motion"
-        aria-pressed={paused}
-        onClick={() => {
-          setPaused(!paused);
-          writeStore('still-wall', !paused);
-        }}
-      >{paused ? <Play size={13}/> : <Pause size={13}/>}<span>{paused ? 'Включить движение' : 'Остановить движение'}</span></button>
+      <button className="hero-motion" aria-pressed={paused} onClick={togglePaused}>
+        {paused ? <Play size={13}/> : <Pause size={13}/>}<span>{paused ? 'Включить движение' : 'Остановить движение'}</span>
+      </button>
     </div>
+  </section>;
+}
 
-    {/* Временный переключатель для выбора варианта — убрать после решения. */}
-    <div className="hero-switch" role="group" aria-label="Вариант фона">
-      <span>Вариант фона</span>
-      {BACKDROPS.map((item, index) => <button key={item.key} aria-pressed={kind === item.key} title={item.hint} onClick={() => choose(item.key)}>
-        <b>{index + 1}</b>{item.label}
-      </button>)}
+/* ------------------------------------------------------------------ */
+/* Шапка внутренних страниц                                            */
+/* ------------------------------------------------------------------ */
+
+export function PageHero({eyebrow, title, children, backdrop, books = []}: {
+  eyebrow: string;
+  title: ReactNode;
+  children?: ReactNode;
+  backdrop: 'covers' | 'embers';
+  books?: Book[];
+}) {
+  const host = useRef<HTMLElement>(null);
+  const [paused] = useStillMotion();
+  return <section ref={host} className={`page-hero page-hero-${backdrop}`}>
+    <div className="hero-backdrop">
+      {backdrop === 'covers' && books.length > 0 && <CoverWall books={books} paused={paused} host={host}/>}
+      {backdrop === 'embers' && <Embers paused={paused}/>}
+      <div className="hero-vignette"/>
+    </div>
+    <div className="page-hero-inner">
+      <p className="eyebrow">{eyebrow}</p>
+      <h1>{title}</h1>
+      {children}
     </div>
   </section>;
 }
@@ -148,14 +152,74 @@ export function CoverStrip({books}: {books: Book[]}) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Команда                                                             */
+/* Команда: карточки в рамках                                          */
 /* ------------------------------------------------------------------ */
 
-function MemberAvatar({member}: {member: Member}) {
-  return <span className={`member-avatar${'frame' in member && member.frame ? ' has-frame' : ''}`}>
-    <img src={member.avatar} alt="" width="120" height="120" loading="lazy"/>
-    {'frame' in member && member.frame && <img className="member-frame" src={member.frame} alt="" loading="lazy"/>}
-  </span>;
+const MEMBER_ACCENTS = ['#c9463a', '#c99a4f', '#8fb0cf', '#b89ac0', '#7fa596', '#a49fd0', '#cf9a60', '#b06d77'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+function Corner({className}: {className: string}) {
+  return <svg className={`mc-corner ${className}`} viewBox="0 0 44 44" fill="none" aria-hidden="true">
+    <path d="M1 43V1h42" stroke="currentColor" strokeWidth="1.2"/>
+    <path d="M7 37V7h30" stroke="currentColor" strokeWidth=".8" opacity=".55"/>
+    <rect x="-3.2" y="-3.2" width="6.4" height="6.4" transform="translate(7 7) rotate(45)" fill="currentColor"/>
+  </svg>;
+}
+
+function MemberCard({member, index}: {member: Member; index: number}) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const frame = 'frame' in member ? member.frame : undefined;
+
+  function onMove(event: ReactPointerEvent<HTMLAnchorElement>) {
+    if (event.pointerType !== 'mouse') return;
+    const element = ref.current;
+    if (!element) return;
+    const rect = element.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    element.style.setProperty('--ry', `${((x - .5) * 10).toFixed(2)}deg`);
+    element.style.setProperty('--rx', `${((.5 - y) * 10).toFixed(2)}deg`);
+    element.style.setProperty('--sx', `${(x * 100).toFixed(1)}%`);
+    element.style.setProperty('--sy', `${(y * 100).toFixed(1)}%`);
+  }
+  function onLeave() {
+    const element = ref.current;
+    if (!element) return;
+    element.style.setProperty('--rx', '0deg');
+    element.style.setProperty('--ry', '0deg');
+  }
+
+  return <a
+    ref={ref}
+    className="member-card"
+    href={member.profileUrl}
+    target="_blank"
+    rel="noreferrer"
+    style={{'--m-accent': MEMBER_ACCENTS[index % MEMBER_ACCENTS.length]} as CSSProperties}
+    aria-label={`${member.name} — ${member.roles.join(', ')}. Профиль на RanobeLib`}
+    onPointerMove={onMove}
+    onPointerLeave={onLeave}
+  >
+    <span className="mc-inner">
+      <Corner className="tl"/><Corner className="tr"/><Corner className="bl"/><Corner className="br"/>
+      <span className="mc-top" aria-hidden="true">
+        <span>№ {String(index + 1).padStart(2, '0')}</span>
+        <span className="mc-roman">{ROMAN[index] || index + 1}</span>
+      </span>
+      <span className="mc-window">
+        <img className="mc-bg" src={member.avatar} alt="" loading="lazy"/>
+        <span className={`mc-avatar${frame ? ' has-frame' : ''}`}>
+          <img src={member.avatar} alt="" width="160" height="160" loading="lazy"/>
+          {frame && <img className="mc-frame" src={frame} alt="" loading="lazy"/>}
+        </span>
+      </span>
+      <h3 className="mc-name">{member.name}</h3>
+      <span className="mc-divider" aria-hidden="true"><i/><b/><i/></span>
+      <span className="mc-roles">{member.roles.join(' · ')}</span>
+      <span className="mc-link">Профиль <ArrowUpRight size={14}/></span>
+    </span>
+    <span className="mc-shine" aria-hidden="true"/>
+  </a>;
 }
 
 export function TeamSection({full = false}: {full?: boolean}) {
@@ -172,37 +236,21 @@ export function TeamSection({full = false}: {full?: boolean}) {
     </div>}
     {full && <h2 id="team-title" className="sr-only">Участники команды</h2>}
     <ul className="team-grid">
-      {team.members.map((member, index) => <li key={member.id}>
-        <a
-          className="member"
-          href={member.profileUrl}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`${member.name} — ${member.roles.join(', ')}. Профиль на RanobeLib`}
-        >
-          <span className="member-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-          <MemberAvatar member={member}/>
-          <div className="member-details">
-            <h3>{member.name}</h3>
-            <span className="member-roles">{member.roles.map(role => <span key={role}>{role}</span>)}</span>
-          </div>
-          <span className="member-profile">Профиль <ArrowUpRight size={14}/></span>
-        </a>
-      </li>)}
+      {team.members.map((member, index) => <li key={member.id}><MemberCard member={member} index={index}/></li>)}
     </ul>
   </section>;
 }
 
 export function AboutTeam() {
   return <div className="team-page">
-    <header className="team-page-heading">
-      <div>
-        <p className="eyebrow">Святые Рабы / команда</p>
-        <h1>Святые.<br/><em>Поимённо.</em></h1>
-      </div>
-      <p className="team-page-intro">Переводят, редактируют, выкладывают главы.<br/><strong>Вот кому говорить спасибо.</strong></p>
-      <InkTrace/>
-    </header>
+    <PageHero eyebrow="Святые Рабы / команда" title={<>Святые. <em>Поимённо.</em></>} backdrop="embers">
+      <p className="page-hero-text">Переводят, редактируют, выкладывают главы. <strong>Вот кому говорить спасибо.</strong></p>
+      <dl className="page-hero-facts">
+        <div><dt>участников</dt><dd>{String(team.members.length).padStart(2, '0')}</dd></div>
+        <div><dt>переводчиков</dt><dd>{String(team.members.filter(m => m.roles.includes('Переводчик')).length).padStart(2, '0')}</dd></div>
+        <div><dt>редакторов</dt><dd>{String(team.members.filter(m => m.roles.includes('Редактор')).length).padStart(2, '0')}</dd></div>
+      </dl>
+    </PageHero>
     <TeamSection full/>
     <section className="team-story" aria-labelledby="team-story-title">
       <div className="team-portrait"><img src="/covers/team.jpg" alt="Аватар команды Святые Рабы" width="375" height="528" loading="lazy"/></div>

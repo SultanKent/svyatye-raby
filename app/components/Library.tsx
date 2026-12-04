@@ -4,7 +4,7 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 import {ArrowRight, ArrowUpRight, Bookmark, BookOpen, Check, Menu, Moon, Search, Star, Sun, X} from 'lucide-react';
 import Link from './SiteLink';
-import {LibraryHero, CoverStrip, TeamSection, AboutTeam, CommunityPanel, Afterword} from './Identity';
+import {LibraryHero, CoverStrip, PageHero, TeamSection, AboutTeam, CommunityPanel, Afterword} from './Identity';
 import ArchiveCatalog from './ArchiveCatalog';
 import type {Book, Reading} from '@/lib/types';
 import {TEAM_URL, TELEGRAM_URL} from '@/lib/types';
@@ -363,6 +363,77 @@ function Updates({books, compact = false}: {books: Book[]; compact?: boolean}) {
   </ol>;
 }
 
+function relativeDate(value?: string | null) {
+  if (!value) return '';
+  const date = new Date(value);
+  const today = new Date();
+  const days = Math.floor((new Date(today.toDateString()).getTime() - new Date(date.toDateString()).getTime()) / 86400000);
+  if (days <= 0) return 'сегодня';
+  if (days === 1) return 'вчера';
+  if (days < 7) return `${plural(days, ['день', 'дня', 'дней'])} назад`;
+  if (days < 31) return `${plural(Math.floor(days / 7), ['неделю', 'недели', 'недель'])} назад`.replace(/^1 /, '');
+  return displayDate(value);
+}
+
+function UpdatesPage({books, progress}: {books: Book[]; progress: Record<string, Reading>}) {
+  const sorted = books
+    .filter(book => book.latestChapter)
+    .sort((a, b) => (b.latestAt || '').localeCompare(a.latestAt || ''));
+  const [first, ...rest] = sorted;
+  const weekAgo = Date.now() - 7 * 86400000;
+  const thisWeek = sorted.filter(book => book.latestAt && new Date(book.latestAt).getTime() > weekAgo).length;
+
+  return <>
+    <PageHero eyebrow="Продолжение следует" title={<>Свежие <em>главы</em></>} backdrop="covers" books={sorted}>
+      <p className="page-hero-text">Последняя опубликованная глава каждой нашей ветки — от самой новой к старой.</p>
+      <dl className="page-hero-facts">
+        <div><dt>последнее обновление</dt><dd>{first ? relativeDate(first.latestAt) : '—'}</dd></div>
+        <div><dt>обновлено за неделю</dt><dd>{plural(thisWeek, ['новелла', 'новеллы', 'новелл'])}</dd></div>
+      </dl>
+    </PageHero>
+
+    <div className="page-body">
+      {first && <article className="update-feature">
+        <div className="update-feature-bg" aria-hidden="true"><img src={first.cover} alt=""/></div>
+        <Link href={`/novel/${first.id}`} className="update-feature-cover" tabIndex={-1} aria-hidden="true"><Cover book={first} eager/></Link>
+        <div className="update-feature-copy">
+          <p className="eyebrow">Самое свежее · {relativeDate(first.latestAt)}</p>
+          <h2><Link href={`/novel/${first.id}`}>{first.title}</Link></h2>
+          <p className="update-feature-chapter">
+            <span>Глава {first.latestChapter!.number}</span>
+            {first.latestChapter!.name && <em>{first.latestChapter!.name}</em>}
+          </p>
+          <p className="update-feature-meta">{first.author || first.originalTitle} · {plural(first.chapterCount)} в ветке · {displayDate(first.latestAt)}</p>
+          <div className="update-feature-actions">
+            <Link className="button primary" href={`/read/${first.id}/${first.latestChapter!.id}`}><BookOpen size={18}/>Читать главу {first.latestChapter!.number}</Link>
+            {progress[first.id]
+              ? <Link className="button secondary" href={`/read/${first.id}/${progress[first.id].chapterId}`}>Моё место · глава {progress[first.id].number}</Link>
+              : <Link className="button secondary" href={`/novel/${first.id}`}>Оглавление</Link>}
+          </div>
+        </div>
+      </article>}
+
+      <ol className="update-cards">
+        {rest.map((book, index) => <li key={book.id}>
+          <Link href={`/read/${book.id}/${book.latestChapter!.id}`} className="update-card">
+            <span className="update-card-bg" aria-hidden="true"><img src={book.cover} alt="" loading="lazy"/></span>
+            <span className="update-card-index">{String(index + 2).padStart(2, '0')}</span>
+            <Cover book={book}/>
+            <span className="update-card-copy">
+              <time dateTime={book.latestAt}>{relativeDate(book.latestAt)}</time>
+              <strong>{book.title}</strong>
+              <span>Глава {book.latestChapter!.number}{book.latestChapter!.name ? ` · ${book.latestChapter!.name}` : ''}</span>
+              {progress[book.id] && <small>Вы на главе {progress[book.id].number}</small>}
+            </span>
+            <ArrowUpRight className="update-arrow" size={20}/>
+          </Link>
+        </li>)}
+      </ol>
+      <p className="source-footnote">Даты публикации и состав веток — из каталога RanobeLib. Новые главы появляются после обновления каталога.</p>
+    </div>
+  </>;
+}
+
 function ContinueReading({books, progress}: {books: Book[]; progress: Record<string, Reading>}) {
   const recent = Object.values(progress)
     .filter(item => books.some(book => book.id === item.id))
@@ -422,37 +493,29 @@ export default function Library({view, books}: {view: View; books: Book[]}) {
       {view === 'catalog' && <ArchiveCatalog books={books} shelf={shelf} progress={progress} standalone/>}
 
       {view === 'shelf' && <>
-        <header className="page-heading">
-          <p className="eyebrow">Ваша библиотека</p>
-          <h1>Моя <em>полка</em></h1>
-          <p>Сохранённые новеллы и место, на котором вы остановились. Полка и прогресс хранятся на этом устройстве.</p>
-        </header>
-        <ContinueReading books={books} progress={progress}/>
-        <section className="shelf-section" aria-labelledby="shelf-title">
-          <div className="section-heading compact-heading">
-            <div><h2 id="shelf-title">Сохранённое<span className="count-badge">{saved.length}</span></h2></div>
-            {saved.length > 0 && <Link href="/catalog" className="text-link">Добавить ещё <ArrowRight size={15}/></Link>}
-          </div>
-          {saved.length > 0
-            ? <div className="book-grid">{saved.map(book => <BookCard key={book.id} book={book} saved progress={progress[book.id]}/>)}</div>
-            : <div className="empty-state">
-              <Bookmark size={40} strokeWidth={1}/>
-              <h3>У хороших историй будет своё место</h3>
-              <p>Нажмите на закладку у любой новеллы — она появится здесь. А место чтения сохранится само.</p>
-              <Link className="button primary" href="/catalog"><BookOpen size={18}/>Выбрать новеллу</Link>
-            </div>}
-        </section>
+        <PageHero eyebrow="Ваша библиотека" title={<>Моя <em>полка</em></>} backdrop="covers" books={saved.length >= 3 ? saved : books}>
+          <p className="page-hero-text">Сохранённые новеллы и место, на котором вы остановились. Полка и прогресс хранятся на этом устройстве.</p>
+        </PageHero>
+        <div className="page-body">
+          <ContinueReading books={books} progress={progress}/>
+          <section className="shelf-section" aria-labelledby="shelf-title">
+            <div className="section-heading compact-heading">
+              <div><h2 id="shelf-title">Сохранённое<span className="count-badge">{saved.length}</span></h2></div>
+              {saved.length > 0 && <Link href="/catalog" className="text-link">Добавить ещё <ArrowRight size={15}/></Link>}
+            </div>
+            {saved.length > 0
+              ? <div className="book-grid">{saved.map(book => <BookCard key={book.id} book={book} saved progress={progress[book.id]}/>)}</div>
+              : <div className="empty-state">
+                <Bookmark size={40} strokeWidth={1}/>
+                <h3>У хороших историй будет своё место</h3>
+                <p>Нажмите на закладку у любой новеллы — она появится здесь. А место чтения сохранится само.</p>
+                <Link className="button primary" href="/catalog"><BookOpen size={18}/>Выбрать новеллу</Link>
+              </div>}
+          </section>
+        </div>
       </>}
 
-      {view === 'updates' && <>
-        <header className="page-heading">
-          <p className="eyebrow">Продолжение следует</p>
-          <h1>Свежие <em>страницы</em></h1>
-          <p>Последняя опубликованная глава каждой нашей ветки — от самой новой.</p>
-        </header>
-        <Updates books={books}/>
-        <p className="source-footnote">Даты публикации и состав веток — из каталога RanobeLib. Новые главы появляются после обновления каталога.</p>
-      </>}
+      {view === 'updates' && <UpdatesPage books={books} progress={progress}/>}
 
       {view === 'about' && <AboutTeam/>}
     </main>

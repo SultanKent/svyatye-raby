@@ -5,16 +5,9 @@ import type {CSSProperties} from 'react';
 import type {Book} from '@/lib/types';
 
 /* ==================================================================
-   Три варианта фона первого экрана.
+   Фоны: стена обложек (главная, обновления, полка) и пепел (команда).
    Каждый сам следит за prefers-reduced-motion и кнопкой «пауза».
    ================================================================== */
-
-export type BackdropKind = 'covers' | 'embers' | 'sigil';
-export const BACKDROPS: {key: BackdropKind; label: string; hint: string}[] = [
-  {key: 'covers', label: 'Обложки', hint: 'Стена из наших обложек во тьме, курсор — фонарь'},
-  {key: 'embers', label: 'Пепел', hint: 'Медленный пепел и угли поднимаются из темноты'},
-  {key: 'sigil', label: 'Печать', hint: 'Ритуальный круг из знака команды, медленно вращается'},
-];
 
 function useReducedMotion() {
   const ref = useRef(false);
@@ -221,69 +214,6 @@ export function Embers({paused}: {paused: boolean}) {
     <div className="bd-smoke bd-smoke-2"/>
     <canvas ref={canvas}/>
     <div className="bd-embers-glow"/>
-    <div className="bd-grain"/>
-  </div>;
-}
-
-/* ------------------------------------------------------------------
-   3. Печать — знак команды, развёрнутый в ритуальный круг:
-      деления, триграммы, кольцо надписи. Кольца вращаются в разные
-      стороны, круг слегка наклоняется за курсором.
-   ------------------------------------------------------------------ */
-const TRIGRAMS = ['111', '011', '101', '001', '110', '010', '100', '000'];
-
-function Trigram({bits, angle}: {bits: string; angle: number}) {
-  return <g transform={`rotate(${angle} 600 600) translate(600 148)`}>
-    {bits.split('').map((bit, i) => {
-      const y = i * 13;
-      return bit === '1'
-        ? <rect key={i} x={-26} y={y} width={52} height={6} rx={1}/>
-        : <g key={i}><rect x={-26} y={y} width={21} height={6} rx={1}/><rect x={5} y={y} width={21} height={6} rx={1}/></g>;
-    })}
-  </g>;
-}
-
-export function Sigil({paused, host}: {paused: boolean; host: React.RefObject<HTMLElement | null>}) {
-  usePointerLight(host, paused);
-  const ticks = Array.from({length: 120}, (_, i) => i);
-  const ring = 'СВЯТЫЕ РАБЫ ✦ КОМАНДА ПЕРЕВОДЧИКОВ ✦ ЧЕТЫРНАДЦАТЬ ИСТОРИЙ ✦ ВОСЕМЬ ИМЁН ✦ ';
-  return <div className={`bd-sigil${paused ? ' is-paused' : ''}`} aria-hidden="true">
-    <div className="bd-sigil-glow"/>
-    <svg className="bd-sigil-svg" viewBox="0 0 1200 1200" fill="none">
-      <defs>
-        <path id="sigil-text-ring" d="M600,600 m-505,0 a505,505 0 1,1 1010,0 a505,505 0 1,1 -1010,0"/>
-        <radialGradient id="sigil-core" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#e2553f" stopOpacity=".9"/>
-          <stop offset=".35" stopColor="#a52a20" stopOpacity=".35"/>
-          <stop offset="1" stopColor="#a52a20" stopOpacity="0"/>
-        </radialGradient>
-      </defs>
-      <g className="ring ring-slow">
-        <circle cx="600" cy="600" r="560" className="line faint"/>
-        <circle cx="600" cy="600" r="548" className="line"/>
-        {ticks.map(i => <line key={i} x1="600" y1={i % 10 === 0 ? 40 : 52} x2="600" y2="64" transform={`rotate(${i * 3} 600 600)`} className={i % 10 === 0 ? 'line strong' : 'line'}/>)}
-      </g>
-      <g className="ring ring-text">
-        <text className="sigil-text"><textPath href="#sigil-text-ring" startOffset="0">{ring.repeat(2)}</textPath></text>
-      </g>
-      <g className="ring ring-mid">
-        <circle cx="600" cy="600" r="470" className="line"/>
-        <circle cx="600" cy="600" r="420" className="line faint"/>
-        <g className="trigrams">{TRIGRAMS.map((bits, i) => <Trigram key={bits} bits={bits} angle={i * 45}/>)}</g>
-      </g>
-      <g className="ring ring-fast">
-        <circle cx="600" cy="600" r="330" className="line dashed"/>
-        <polygon points="600,280 877,760 323,760" className="line faint"/>
-        <polygon points="600,920 323,440 877,440" className="line faint"/>
-      </g>
-      <g className="ring ring-core">
-        <circle cx="600" cy="600" r="250" className="line"/>
-        <path d="M600 330V870M330 600H870M409 409L791 791M791 409L409 791" className="line strong"/>
-        <circle cx="600" cy="600" r="70" className="line strong"/>
-      </g>
-      <circle cx="600" cy="600" r="150" fill="url(#sigil-core)" className="sigil-core"/>
-      <circle cx="600" cy="600" r="26" className="sigil-dot"/>
-    </svg>
     <div className="bd-grain"/>
   </div>;
 }
