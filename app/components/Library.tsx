@@ -9,6 +9,7 @@ import ArchiveCatalog from './ArchiveCatalog';
 import type {Book, Reading} from '@/lib/types';
 import {TEAM_URL, TELEGRAM_URL} from '@/lib/types';
 import {displayDate, getProgress, getShelf, plural, readStore, toggleShelf, writeStore} from '@/lib/browser-store';
+import {Corners, Frame, bookAccent, thumb} from './Frame';
 
 type View = 'home' | 'catalog' | 'updates' | 'shelf' | 'about';
 
@@ -85,10 +86,10 @@ export function Modal({children, onClose, className = '', label}: {children: Rea
   </dialog>;
 }
 
-export function Cover({book, className = '', eager = false}: {book: Book; className?: string; eager?: boolean}) {
+export function Cover({book, className = '', eager = false, small = false}: {book: Book; className?: string; eager?: boolean; small?: boolean}) {
   return <img
     className={`${className} cover-${book.id}`.trim()}
-    src={book.cover}
+    src={small ? thumb(book.cover) : book.cover}
     alt={`Обложка «${book.title}»`}
     loading={eager ? 'eager' : 'lazy'}
     decoding="async"
@@ -159,7 +160,7 @@ function SearchDialog({books, onClose}: {books: Book[]; onClose: () => void}) {
         className={index === active ? 'is-active' : undefined}
         onMouseEnter={() => setActive(index)}
       >
-        <img className={book.id === 'sin' ? 'cover-sin' : undefined} src={book.cover} alt="" loading="lazy"/>
+        <img className={book.id === 'sin' ? 'cover-sin' : undefined} src={thumb(book.cover)} alt="" loading="lazy"/>
         <span><strong>{book.title}</strong><small>{book.author || book.originalTitle} · {plural(book.chapterCount)}</small></span>
         <ArrowRight size={18}/>
       </Link>)}
@@ -315,29 +316,34 @@ export function Footer() {
 /* ------------------------------------------------------------------ */
 
 export function BookCard({book, saved, progress}: {book: Book; saved: boolean; progress?: Reading; list?: boolean}) {
-  return <article className="book-card">
-    <div className="book-cover-wrap">
-      <Link href={`/novel/${book.id}`} tabIndex={-1} aria-hidden="true">
-        <Cover book={book}/>
-        <span className="cover-shade"/>
-      </Link>
-      {hasRating(book) && <span className="book-badge"><Star size={12} fill="currentColor"/>{book.rating}</span>}
-      <button
-        className={`save-book${saved ? ' is-saved' : ''}`}
-        aria-label={saved ? `Убрать «${book.title}» с полки` : `Сохранить «${book.title}» на полку`}
-        aria-pressed={saved}
-        title={saved ? 'Убрать с полки' : 'На полку'}
-        onClick={() => toggleShelf(book.id)}
-      >{saved ? <Check size={17}/> : <Bookmark size={17}/>}</button>
-      {progress && <div className="card-progress"><span style={{width: `${Math.min(100, progress.percent)}%`}}/></div>}
-    </div>
-    <div className="book-info">
-      <div className="book-genre">{mainGenre(book)} · {book.translationStatus === 'Завершён' ? 'завершён' : 'выходит'}</div>
-      <Link href={`/novel/${book.id}`} className="book-title">{book.title}</Link>
-      <p className="book-author">{book.author || book.originalTitle}</p>
-      <div className="book-bottom">
-        <span>{book.chapterCount ? plural(book.chapterCount) : 'Скоро'}</span>
-        {progress && <Link href={`/read/${book.id}/${progress.chapterId}`}>Глава {progress.number}</Link>}
+  const accent = bookAccent(book.id);
+  return <article className="book-card" style={{'--m-accent': accent} as React.CSSProperties}>
+    <div className="bc-inner">
+      <Corners/>
+      <div className="book-cover-wrap">
+        <Link href={`/novel/${book.id}`} tabIndex={-1} aria-hidden="true">
+          <Cover book={book}/>
+          <span className="cover-shade"/>
+        </Link>
+        {hasRating(book) && <span className="book-badge"><Star size={12} fill="currentColor"/>{book.rating}</span>}
+        <button
+          className={`save-book${saved ? ' is-saved' : ''}`}
+          aria-label={saved ? `Убрать «${book.title}» с полки` : `Сохранить «${book.title}» на полку`}
+          aria-pressed={saved}
+          title={saved ? 'Убрать с полки' : 'На полку'}
+          onClick={() => toggleShelf(book.id)}
+        >{saved ? <Check size={17}/> : <Bookmark size={17}/>}</button>
+        {progress && <div className="card-progress"><span style={{width: `${Math.min(100, progress.percent)}%`}}/></div>}
+      </div>
+      <div className="book-info">
+        <div className="book-genre">{mainGenre(book)} · {book.translationStatus === 'Завершён' ? 'завершён' : 'выходит'}</div>
+        <Link href={`/novel/${book.id}`} className="book-title">{book.title}</Link>
+        <span className="mc-divider" aria-hidden="true"><i/><b/><i/></span>
+        <p className="book-author">{book.author || book.originalTitle}</p>
+        <div className="book-bottom">
+          <span>{book.chapterCount ? plural(book.chapterCount) : 'Скоро'}</span>
+          {progress && <Link href={`/read/${book.id}/${progress.chapterId}`}>Глава {progress.number}</Link>}
+        </div>
       </div>
     </div>
   </article>;
@@ -351,7 +357,7 @@ function Updates({books, compact = false}: {books: Book[]; compact?: boolean}) {
     {sorted.slice(0, compact ? 6 : 14).map((book, index) => <li key={book.id}>
       <Link href={`/read/${book.id}/${book.latestChapter!.id}`} className="update-row">
         <span className="update-index">{String(index + 1).padStart(2, '0')}</span>
-        <Cover book={book}/>
+        <Cover book={book} small/>
         <span className="update-book">
           <strong>{book.title}</strong>
           <span>Глава {book.latestChapter!.number}{book.latestChapter!.name ? ` · ${book.latestChapter!.name}` : ''}</span>
@@ -394,8 +400,8 @@ function UpdatesPage({books, progress}: {books: Book[]; progress: Record<string,
 
     <div className="page-body">
       {first && <article className="update-feature">
-        <div className="update-feature-bg" aria-hidden="true"><img src={first.cover} alt=""/></div>
-        <Link href={`/novel/${first.id}`} className="update-feature-cover" tabIndex={-1} aria-hidden="true"><Cover book={first} eager/></Link>
+        <div className="update-feature-bg" aria-hidden="true"><img src={thumb(first.cover)} alt=""/></div>
+        <Link href={`/novel/${first.id}`} className="update-feature-cover" tabIndex={-1} aria-hidden="true"><Frame accent={bookAccent(first.id)}><Cover book={first} eager/></Frame></Link>
         <div className="update-feature-copy">
           <p className="eyebrow">Самое свежее · {relativeDate(first.latestAt)}</p>
           <h2><Link href={`/novel/${first.id}`}>{first.title}</Link></h2>
@@ -416,9 +422,9 @@ function UpdatesPage({books, progress}: {books: Book[]; progress: Record<string,
       <ol className="update-cards">
         {rest.map((book, index) => <li key={book.id}>
           <Link href={`/read/${book.id}/${book.latestChapter!.id}`} className="update-card">
-            <span className="update-card-bg" aria-hidden="true"><img src={book.cover} alt="" loading="lazy"/></span>
+            <span className="update-card-bg" aria-hidden="true"><img src={thumb(book.cover)} alt="" loading="lazy"/></span>
             <span className="update-card-index">{String(index + 2).padStart(2, '0')}</span>
-            <Cover book={book}/>
+            <Cover book={book} small/>
             <span className="update-card-copy">
               <time dateTime={book.latestAt}>{relativeDate(book.latestAt)}</time>
               <strong>{book.title}</strong>
@@ -449,7 +455,7 @@ function ContinueReading({books, progress}: {books: Book[]; progress: Record<str
         const book = books.find(item => item.id === reading.id)!;
         const percent = Math.round(Math.min(100, Math.max(0, reading.percent)));
         return <Link href={`/read/${book.id}/${reading.chapterId}`} className="continue-card" key={reading.id}>
-          <Cover book={book}/>
+          <Cover book={book} small/>
           <span className="continue-copy">
             <small>Глава {reading.number}{reading.name ? ` · ${reading.name}` : ''}</small>
             <strong>{book.title}</strong>

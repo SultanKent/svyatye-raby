@@ -3,6 +3,7 @@
 import {useEffect, useRef} from 'react';
 import type {CSSProperties} from 'react';
 import type {Book} from '@/lib/types';
+import {thumb} from './Frame';
 
 /* ==================================================================
    Фоны: стена обложек (главная, обновления, полка) и пепел (команда).
@@ -82,7 +83,7 @@ export function CoverWall({books, paused, host}: {books: Book[]; paused: boolean
       {Array.from({length: columns}, (_, column) => {
         const list = Array.from({length: 6}, (_, i) => books[(column * 3 + i * 5) % books.length]);
         return <div className="bd-covers-col" key={column} style={{'--dur': `${70 + (column % 3) * 18}s`, '--dir': column % 2 ? 'reverse' : 'normal'} as CSSProperties}>
-          {[...list, ...list].map((book, i) => <img key={i} src={book.cover} alt="" loading={i < 6 ? 'eager' : 'lazy'} decoding="async" className={book.id === 'sin' ? 'cover-sin' : undefined}/>)}
+          {[...list, ...list].map((book, i) => <img key={i} src={thumb(book.cover)} alt="" loading={i < 6 ? 'eager' : 'lazy'} decoding="async" className={book.id === 'sin' ? 'cover-sin' : undefined}/>)}
         </div>;
       })}
     </div>

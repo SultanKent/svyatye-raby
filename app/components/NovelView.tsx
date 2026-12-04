@@ -8,6 +8,7 @@ import atmospheres from '@/data/atmospheres.json';
 import type {Book, Novel} from '@/lib/types';
 import {displayDate, plural, readStore, toggleShelf} from '@/lib/browser-store';
 import {BookCard, Cover, Footer, Header, hasRating, normalizeSearch, useLibraryState} from './Library';
+import {Frame, bookAccent, thumb} from './Frame';
 
 const RANGE = 100;
 
@@ -90,7 +91,7 @@ export default function NovelView({book, books}: {book: Novel; books: Book[]}) {
     <main className="novel-page" id="content" style={{'--book-accent': atmosphere?.accent} as CSSProperties}>
       <section className="novel-hero">
         <div className="novel-backdrop" aria-hidden="true">
-          <img src={book.cover} alt=""/>
+          <img src={thumb(book.cover)} alt=""/>
           <div className="novel-margins">{atmosphere?.themeWords.slice(0, 5).map(word => <span key={word}>{word}</span>)}</div>
         </div>
         <div className="main-container novel-hero-inner">
@@ -99,7 +100,7 @@ export default function NovelView({book, books}: {book: Novel; books: Book[]}) {
           </nav>
           <div className="novel-hero-grid">
             <div className="novel-cover">
-              <Cover book={book} eager/>
+              <Frame accent={bookAccent(book.id)}><Cover book={book} eager/></Frame>
               <span>ПЕРЕВОД · {book.sourceCredit.toLocaleUpperCase('ru-RU')}</span>
             </div>
             <div className="novel-heading">

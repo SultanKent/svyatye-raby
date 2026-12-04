@@ -7,6 +7,7 @@ import Link from './SiteLink';
 import {BookCard, hasRating, normalizeSearch} from './Library';
 import type {Book, Reading} from '@/lib/types';
 import {plural, readStore, toggleShelf, writeStore} from '@/lib/browser-store';
+import {Frame, bookAccent, thumb} from './Frame';
 import atmosphereData from '@/data/atmospheres.json';
 
 type Props = {
@@ -48,7 +49,7 @@ export default function ArchiveCatalog({books, shelf, progress, standalone = fal
   const [query, setQuery] = useState('');
   const [genre, setGenre] = useState('Все');
   const [sort, setSort] = useState<SortOrder>('default');
-  const [layout, setLayout] = useState<Layout>('index');
+  const [layout, setLayout] = useState<Layout>('covers');
   const [selectedId, setSelectedId] = useState(books[0]?.id || '');
   const instance = useId();
   const titleId = `${instance}-title`;
@@ -58,7 +59,7 @@ export default function ArchiveCatalog({books, shelf, progress, standalone = fal
   const searchInput = useRef<HTMLInputElement>(null);
   const tabRefs = useRef(new Map<string, HTMLButtonElement>());
 
-  useEffect(() => setLayout(readStore<Layout>('catalog-layout', 'index')), []);
+  useEffect(() => setLayout(readStore<Layout>('catalog-layout', 'covers')), []);
   function changeLayout(next: Layout) {
     setLayout(next);
     writeStore('catalog-layout', next);
@@ -208,7 +209,7 @@ export default function ArchiveCatalog({books, shelf, progress, standalone = fal
             onKeyDown={event => onTabKey(event, book.id)}
           >
             <span className="archive-tab-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            <img className={book.id === 'sin' ? 'cover-sin' : undefined} src={book.cover} alt="" loading="lazy"/>
+            <img className={book.id === 'sin' ? 'cover-sin' : undefined} src={thumb(book.cover)} alt="" loading="lazy"/>
             <span className="archive-tab-copy">
               <span className="archive-tab-title">{book.title}</span>
               <span className="archive-tab-meta">
@@ -223,11 +224,11 @@ export default function ArchiveCatalog({books, shelf, progress, standalone = fal
 
         <div className="archive-preview" id={panelId} role="tabpanel" aria-labelledby={`${instance}-tab-${activeId}`} tabIndex={0} data-book={activeId}>
           <div className="archive-preview-stage" key={activeId}>
-            <img className="archive-preview-backdrop" src={selected.cover} alt="" aria-hidden="true"/>
+            <img className="archive-preview-backdrop" src={thumb(selected.cover)} alt="" aria-hidden="true"/>
             <div className="archive-atmosphere" aria-hidden="true">
               {(atmosphere?.themeWords || []).map(word => <span key={word}>{word}</span>)}
             </div>
-            <img className={`archive-preview-cover${selected.id === 'sin' ? ' cover-sin' : ''}`} src={selected.cover} alt={`Обложка «${selected.title}»`}/>
+            <Frame accent={bookAccent(selected.id)} className={`archive-preview-frame${selected.id === 'sin' ? ' is-wide' : ''}`}><img className={`archive-preview-cover${selected.id === 'sin' ? ' cover-sin' : ''}`} src={selected.cover} alt={`Обложка «${selected.title}»`}/></Frame>
             <span className="archive-preview-number" aria-hidden="true">{selectedNumber} / {String(filtered.length).padStart(2, '0')}</span>
             <span className="archive-preview-label" aria-hidden="true">СВЯТЫЕ РАБЫ / ПЕРЕВОДЫ</span>
           </div>
@@ -270,7 +271,7 @@ export default function ArchiveCatalog({books, shelf, progress, standalone = fal
       <ul className="archive-mobile" aria-label="Список новелл">
         {filtered.map((book, index) => <li key={book.id}>
           <Link href={`/novel/${book.id}`} className="archive-mobile-row" style={accentStyle(book.id)}>
-            <img className={`archive-mobile-cover${book.id === 'sin' ? ' cover-sin' : ''}`} src={book.cover} alt="" loading="lazy"/>
+            <img className={`archive-mobile-cover${book.id === 'sin' ? ' cover-sin' : ''}`} src={thumb(book.cover)} alt="" loading="lazy"/>
             <span className="archive-mobile-copy">
               <span className="archive-mobile-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}{hasRating(book) ? <> · <Star size={11} fill="currentColor"/> {book.rating}</> : null}</span>
               <span className="archive-mobile-title">{book.title}</span>

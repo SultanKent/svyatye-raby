@@ -8,6 +8,7 @@ import type {Book, Reading} from '@/lib/types';
 import {TEAM_URL, TELEGRAM_URL} from '@/lib/types';
 import {plural, readStore, writeStore} from '@/lib/browser-store';
 import {CoverWall, Embers} from './Backdrops';
+import {Corners, Frame, bookAccent, thumb} from './Frame';
 import team from '@/data/team.json';
 import atmospheres from '@/data/atmospheres.json';
 
@@ -143,7 +144,7 @@ export function CoverStrip({books}: {books: Book[]}) {
           aria-hidden={clone || undefined}
           tabIndex={clone ? -1 : undefined}
         >
-          <img className={book.id === 'sin' ? 'cover-sin' : undefined} src={book.cover} alt={clone ? '' : `Обложка «${book.title}»`} loading="lazy" decoding="async"/>
+          <Frame accent={bookAccent(book.id)} small><img className={book.id === 'sin' ? 'cover-sin' : undefined} src={thumb(book.cover)} alt={clone ? '' : `Обложка «${book.title}»`} loading="lazy" decoding="async"/></Frame>
           <span className="cover-strip-caption"><strong>{book.title}</strong><small>{plural(book.chapterCount)}</small></span>
         </Link>;
       })}
@@ -157,14 +158,6 @@ export function CoverStrip({books}: {books: Book[]}) {
 
 const MEMBER_ACCENTS = ['#c9463a', '#c99a4f', '#8fb0cf', '#b89ac0', '#7fa596', '#a49fd0', '#cf9a60', '#b06d77'];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-
-function Corner({className}: {className: string}) {
-  return <svg className={`mc-corner ${className}`} viewBox="0 0 44 44" fill="none" aria-hidden="true">
-    <path d="M1 43V1h42" stroke="currentColor" strokeWidth="1.2"/>
-    <path d="M7 37V7h30" stroke="currentColor" strokeWidth=".8" opacity=".55"/>
-    <rect x="-3.2" y="-3.2" width="6.4" height="6.4" transform="translate(7 7) rotate(45)" fill="currentColor"/>
-  </svg>;
-}
 
 function MemberCard({member, index}: {member: Member; index: number}) {
   const ref = useRef<HTMLAnchorElement>(null);
@@ -201,7 +194,7 @@ function MemberCard({member, index}: {member: Member; index: number}) {
     onPointerLeave={onLeave}
   >
     <span className="mc-inner">
-      <Corner className="tl"/><Corner className="tr"/><Corner className="bl"/><Corner className="br"/>
+      <Corners/>
       <span className="mc-top" aria-hidden="true">
         <span>№ {String(index + 1).padStart(2, '0')}</span>
         <span className="mc-roman">{ROMAN[index] || index + 1}</span>
