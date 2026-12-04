@@ -1,0 +1,9 @@
+export type Chapter={id:string;number:string;volume:string;name:string;branchId:number|null;teamId:number;teamIds:number[];ownerConfirmation?:string;readable:boolean;publishedAt:string|null;sourceUrl:string;attributionMethod?:string;uploaderId?:number|null};
+export type Novel={id:string;sourceId:number;slug:string;title:string;originalTitle:string;author:string;description:string;genres:string[];status:string;translationStatus:string;age:string;sourceCredit:string;cover:string;chapterCount:number;chapters:Chapter[];sourceUrl:string;rating?:string;firstChapter?:Chapter;latestChapter?:Chapter;latestAt?:string;contentNote?:string};
+export type Book=Omit<Novel,'chapters'>;
+export type DocNode={type:string;text?:string;content?:DocNode[];marks?:{type:string;attrs?:Record<string,unknown>}[];attrs?:Record<string,unknown>};
+export type Reading={id:string;chapterId:string;number:string;name:string;scroll:number;percent:number;updatedAt:number;anchor?:{index:number;offset:number}|null;finished?:boolean};
+export type ReaderSettings={theme:'dark'|'light'|'paper';font:'serif'|'sans';size:number;line:number;width:number};
+export const TEAM_ID=68189;
+export const TEAM_URL='https://ranobelib.me/ru/team/68189--sviatye-raby';
+export const TELEGRAM_URL='https://t.me/passivkii';

@@ -1,0 +1,89 @@
+[
+  {
+    "file": "source/GolosText-variable.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/golostext/GolosText%5Bwght%5D.ttf",
+    "bytes": 180364,
+    "sha256": "7beaf350d662e9304e61f0781d90ff340ed013c04b2e56607a160db444be2a4c"
+  },
+  {
+    "file": "source/Literata-variable.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/literata/Literata%5Bopsz%2Cwght%5D.ttf",
+    "bytes": 955132,
+    "sha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440"
+  },
+  {
+    "file": "source/Literata-italic-variable.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/literata/Literata-Italic%5Bopsz%2Cwght%5D.ttf",
+    "bytes": 902728,
+    "sha256": "d483dfaeba9cbf4ce71d32a52ee65df82f7e35b15fff8d1011cdb242d1fcd465"
+  },
+  {
+    "file": "OFL-GolosText.txt",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/golostext/OFL.txt",
+    "bytes": 4394,
+    "sha256": "ff532f9e8789f09a9fdffc3c0954eedfb0a48be77b2e2eb90f5f82e4f347f50c"
+  },
+  {
+    "file": "OFL-Literata.txt",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/literata/OFL.txt",
+    "bytes": 4389,
+    "sha256": "8742963604cd89dc81437811a850018fc03b2bfad686d7422c8235967c87614e"
+  },
+  {
+    "file": "GolosText-variable.woff2",
+    "bytes": 76820,
+    "axes": [
+      {
+        "axis": "wght",
+        "min": 400.0,
+        "default": 400.0,
+        "max": 900.0
+      }
+    ],
+    "russian_cyrillic_verified": true,
+    "glyphs_preserved": 642,
+    "sha256": "df7bc5f7a879a6c873f67da43105d4e33040d14b33025aafebeb6ad6fb932db7"
+  },
+  {
+    "file": "Literata-variable.woff2",
+    "bytes": 397476,
+    "axes": [
+      {
+        "axis": "opsz",
+        "min": 7.0,
+        "default": 12.0,
+        "max": 72.0
+      },
+      {
+        "axis": "wght",
+        "min": 200.0,
+        "default": 400.0,
+        "max": 900.0
+      }
+    ],
+    "russian_cyrillic_verified": true,
+    "glyphs_preserved": 1789,
+    "sha256": "9c8403a258e811de6a7e6efa9a97b7dffce4d85a4f172e06f7c8fd2b03645bbc"
+  },
+  {
+    "file": "Literata-italic-variable.woff2",
+    "bytes": 396968,
+    "axes": [
+      {
+        "axis": "opsz",
+        "min": 7.0,
+        "default": 12.0,
+        "max": 72.0
+      },
+      {
+        "axis": "wght",
+        "min": 200.0,
+        "default": 400.0,
+        "max": 900.0
+      }
+    ],
+    "russian_cyrillic_verified": true,
+    "glyphs_preserved": 1769,
+    "sha256": "3c9134a71c3d99e2fe2b911e19d7e62ba4fb5a39f219b45ece45ad1c23fabacd"
+  }
+]

@@ -1,0 +1,54 @@
+/* Self-hosted variable fonts. Keep the two accompanying OFL license files. */
+@font-face {
+  font-family: "Golos Text";
+  src: url("./GolosText-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Literata";
+  src: url("./Literata-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Literata";
+  src: url("./Literata-italic-variable.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  --font-ui: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-reading: "Literata", Georgia, "Times New Roman", serif;
+}
+
+/* Recommended use:
+body { font-family: var(--font-ui); }
+.book-title { font-family: var(--font-reading); font-optical-sizing: auto; font-weight: 400; }
+.reader-text { font-family: var(--font-reading); font-optical-sizing: auto; font-size: 1.25rem; line-height: 1.85; }
+Preload only the Golos normal face initially; load Literata when its text is visible.
+*/
+
+/* Self-hosted fonts: preserve the accompanying SIL OFL 1.1 license files. */
+@font-face {
+  font-family: 'Oswald';
+  src: url('./Oswald-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('./CormorantGaramond-italic-variable.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+:root{--font-display:"Oswald","Arial Narrow",sans-serif;--font-script:"Cormorant Garamond",Georgia,serif}

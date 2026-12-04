@@ -1,0 +1,95 @@
+{
+  "teamId": 68189,
+  "teamName": "Святые Рабы",
+  "sourceUrl": "https://ranobelib.me/ru/team/68189--sviatye-raby",
+  "sourceNote": "Имена, роли, порядок участников и исходные URL аватаров сохранены точно из data/team-evidence.json — публичного ответа RanobeLib /api/teams/68189--sviatye-raby/users. Ссылки профилей используют подтверждённый формат /ru/user/<id>/bookmarks.",
+  "members": [
+    {
+      "id": 11190254,
+      "name": "Преподобный Робот",
+      "roles": [
+        "Админ"
+      ],
+      "avatarUrl": "https://cover.imglib.info/uploads/users/11190254/b319f68b-2f83-4e9a-a77e-f254af8d0f13.jpg",
+      "profileUrl": "https://ranobelib.me/ru/user/11190254/bookmarks",
+      "avatar": "/team/11190254.jpg"
+    },
+    {
+      "id": 8338548,
+      "name": "Преподобный Демон Лопаты",
+      "roles": [
+        "Заливщик"
+      ],
+      "avatarUrl": "https://cover.imglib.info/uploads/users/8338548/91fb9306-d61d-4eea-9b3b-feaf7513af71.jpg",
+      "profileUrl": "https://ranobelib.me/ru/user/8338548/bookmarks",
+      "avatar": "/team/8338548.jpg"
+    },
+    {
+      "id": 2125902,
+      "name": "Ууникум",
+      "roles": [
+        "Заливщик",
+        "Редактор",
+        "Переводчик"
+      ],
+      "avatarUrl": "https://cover.imglib.info/uploads/users/2125902/FG83FCkYuNh6.jpg",
+      "profileUrl": "https://ranobelib.me/ru/user/2125902/bookmarks",
+      "avatar": "/team/2125902.jpg"
+    },
+    {
+      "id": 5311879,
+      "name": "Преподобный Арахис",
+      "roles": [
+        "Заливщик",
+        "Редактор",
+        "Переводчик"
+      ],
+      "avatarUrl": "https://cover.imglib.info/uploads/users/5311879/58b8bdc9-e118-4503-ba55-0676727bf1a2.jpg",
+      "profileUrl": "https://ranobelib.me/ru/user/5311879/bookmarks",
+      "avatar": "/team/5311879.jpg"
+    },
+    {
+      "id": 11639185,
+      "name": "ReverendYuan",
+      "roles": [
+        "Заливщик",
+        "Редактор"
+      ],
+      "avatarUrl": "https://cover.imglib.info/uploads/users/11639185/e47ecaa0-ad40-4f9f-9959-00359f29f478.jpg",
+      "profileUrl": "https://ranobelib.me/ru/user/11639185/bookmarks",
+      "avatar": "/team/11639185.jpg"
+    },
+    {
+      "id": 2082789,
+      "name": "Исключительный",
+      "roles": [
+        "Редактор"
+      ],
+      "avatarUrl": "https://cover.imglib.info/uploads/users/2082789/348343a2-f10e-4fc1-aa90-ad195bdd9810.jpg",
+      "profileUrl": "https://ranobelib.me/ru/user/2082789/bookmarks",
+      "avatar": "/team/2082789.jpg",
+      "frame": "/team/2082789-frame.webp"
+    },
+    {
+      "id": 8143852,
+      "name": "vtebegraymanet",
+      "roles": [
+        "Заливщик"
+      ],
+      "avatarUrl": "https://cover.imglib.info/uploads/users/8143852/5414d326-fc2e-4a31-a74c-38bf5d6435c6.gif",
+      "profileUrl": "https://ranobelib.me/ru/user/8143852/bookmarks",
+      "avatar": "/team/8143852.gif",
+      "frame": "/team/8143852-frame.png"
+    },
+    {
+      "id": 4403302,
+      "name": "Akero67",
+      "roles": [
+        "Редактор"
+      ],
+      "avatarUrl": "https://cover.imglib.info/uploads/users/4403302/7cb4f600-1e18-4bf3-b0ec-6fe0215f3b8b.jpg",
+      "profileUrl": "https://ranobelib.me/ru/user/4403302/bookmarks",
+      "avatar": "/team/4403302.jpg"
+    }
+  ]
+}

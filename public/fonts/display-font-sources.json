@@ -1,0 +1,117 @@
+{
+  "source": "Official Google Fonts repository",
+  "metadataUrls": [
+    "https://github.com/google/fonts/blob/main/ofl/oswald/METADATA.pb",
+    "https://github.com/google/fonts/blob/main/ofl/cormorantgaramond/METADATA.pb"
+  ],
+  "fonts": [
+    {
+      "family": "Oswald",
+      "style": "normal",
+      "filename": "Oswald-variable.woff2",
+      "path": "/workspace/scratch/4f9855762cd8/typography-v3/Oswald-variable.woff2",
+      "bytes": 71980,
+      "sha256": "3abfd0dfcb44f9a0369eb306812fa13a407b03a490a7db4ed41a5769d5502c15",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/Oswald%5Bwght%5D.ttf",
+      "license": "SIL Open Font License 1.1",
+      "licenseFile": "OFL-Oswald.txt",
+      "licensePath": "/workspace/scratch/4f9855762cd8/typography-v3/OFL-Oswald.txt",
+      "glyphCount": 883,
+      "axes": [
+        {
+          "tag": "wght",
+          "minimum": 200.0,
+          "default": 400.0,
+          "maximum": 700.0
+        }
+      ],
+      "coverage": {
+        "russianAlphabet": 66,
+        "russianComplete": true,
+        "latinComplete": true,
+        "punctuationComplete": true,
+        "cyrillicCodepointsPresent": 236,
+        "sourceGlyphsPreserved": true
+      },
+      "transformation": "WOFF2 compression only; all original glyphs and variable axes preserved",
+      "legacyFamily": "Oswald",
+      "cssFamily": "Oswald"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "style": "italic",
+      "filename": "CormorantGaramond-italic-variable.woff2",
+      "path": "/workspace/scratch/4f9855762cd8/typography-v3/CormorantGaramond-italic-variable.woff2",
+      "bytes": 143924,
+      "sha256": "03f0979ef2cba05e3bc45c1fd55716b1d91ddab2a39f50098349c06a442fac4a",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond-Italic%5Bwght%5D.ttf",
+      "license": "SIL Open Font License 1.1",
+      "licenseFile": "OFL-CormorantGaramond.txt",
+      "licensePath": "/workspace/scratch/4f9855762cd8/typography-v3/OFL-CormorantGaramond.txt",
+      "glyphCount": 1895,
+      "axes": [
+        {
+          "tag": "wght",
+          "minimum": 300.0,
+          "default": 300.0,
+          "maximum": 700.0
+        }
+      ],
+      "coverage": {
+        "russianAlphabet": 66,
+        "russianComplete": true,
+        "latinComplete": true,
+        "punctuationComplete": true,
+        "cyrillicCodepointsPresent": 236,
+        "sourceGlyphsPreserved": true
+      },
+      "transformation": "WOFF2 compression only; all original glyphs and variable axes preserved",
+      "legacyFamily": "Cormorant Garamond Light",
+      "cssFamily": "Cormorant Garamond"
+    }
+  ],
+  "downloads": [
+    {
+      "filename": "source/Oswald-variable.ttf",
+      "path": "/workspace/scratch/4f9855762cd8/typography-v3/source/Oswald-variable.ttf",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/Oswald%5Bwght%5D.ttf",
+      "bytes": 172088,
+      "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817"
+    },
+    {
+      "filename": "source/CormorantGaramond-italic-variable.ttf",
+      "path": "/workspace/scratch/4f9855762cd8/typography-v3/source/CormorantGaramond-italic-variable.ttf",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond-Italic%5Bwght%5D.ttf",
+      "bytes": 715644,
+      "sha256": "0f48ea6abb2084537854f7174c470991a463b13036309e3b50a81511611c530d"
+    },
+    {
+      "filename": "OFL-Oswald.txt",
+      "path": "/workspace/scratch/4f9855762cd8/typography-v3/OFL-Oswald.txt",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/OFL.txt",
+      "bytes": 4483,
+      "sha256": "0fd731a904b729a4e02eaf5e8ebd06783edd9abe400e8882760160230675b652"
+    },
+    {
+      "filename": "OFL-CormorantGaramond.txt",
+      "path": "/workspace/scratch/4f9855762cd8/typography-v3/OFL-CormorantGaramond.txt",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/OFL.txt",
+      "bytes": 4387,
+      "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956"
+    },
+    {
+      "filename": "source/Oswald-METADATA.pb",
+      "path": "/workspace/scratch/4f9855762cd8/typography-v3/source/Oswald-METADATA.pb",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/METADATA.pb",
+      "bytes": 4396,
+      "sha256": "3d5119d2e99a15e7c2973937d10a77e7aa1fc6a28fe173b02e059485aa596097"
+    },
+    {
+      "filename": "source/CormorantGaramond-METADATA.pb",
+      "path": "/workspace/scratch/4f9855762cd8/typography-v3/source/CormorantGaramond-METADATA.pb",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/METADATA.pb",
+      "bytes": 1423,
+      "sha256": "466f46793256e2a6dceb42b87df6e2058225a6e26f142b592b1c69d64e83e1f4"
+    }
+  ]
+}
