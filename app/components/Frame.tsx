@@ -26,8 +26,7 @@ export function Frame({children, accent, className = '', small = false}: {childr
   </span>;
 }
 
-/** Уменьшенная копия обложки для мелких мест (стена, списки, размытые фоны). */
+/** РЈРјРµРЅСЊС€РµРЅРЅР°СЏ РєРѕРїРёСЏ РѕР±Р»РѕР¶РєРё РґР»СЏ РјРµР»РєРёС… РјРµСЃС‚ (СЃС‚РµРЅР°, СЃРїРёСЃРєРё, СЂР°Р·РјС‹С‚С‹Рµ С„РѕРЅС‹). */
 export function thumb(src: string) {
   return src.replace('/covers/', '/covers/thumb/');
 }
-

@@ -4,7 +4,9 @@
 
 ## Текущая версия
 
-- Сайт: https://svyatye-raby-library.buoyantspruce8.chatgpt.site/
+- Новый публичный сайт (Cloudflare Workers): https://svyatye-raby.svyatye.workers.dev/
+- GitHub-репозиторий: https://github.com/SultanKent/svyatye-raby
+- Старый сайт ChatGPT Sites: https://svyatye-raby-library.buoyantspruce8.chatgpt.site/ (при необходимости можно обновить загрузкой ZIP-архива в исходную беседу)
 - Опубликованная версия: 3, от 5 декабря 2026 года.
 - Исходный коммит: `fd5ec639c803372500d6bf3b43133af0343ff105`.
 - Sites project ID: `appgprj_6b131175294081919dfff5747afab54d`.
