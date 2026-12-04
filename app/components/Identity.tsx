@@ -1,17 +1,18 @@
 'use client';
 
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import type {CSSProperties} from 'react';
 import {ArrowRight, ArrowUpRight, BookOpen, MessageCircle, Pause, Play, Shuffle} from 'lucide-react';
 import Link from './SiteLink';
 import type {Book, Reading} from '@/lib/types';
 import {TEAM_URL, TELEGRAM_URL} from '@/lib/types';
 import {plural, readStore, writeStore} from '@/lib/browser-store';
+import {BACKDROPS, CoverWall, Embers, Sigil} from './Backdrops';
+import type {BackdropKind} from './Backdrops';
 import team from '@/data/team.json';
 import atmospheres from '@/data/atmospheres.json';
 
 type Member = typeof team.members[number];
-type WallStyle = CSSProperties & {'--turn'?: string; '--fragment-size'?: string};
 
 export function CollectiveMark() {
   return <svg viewBox="0 0 56 56" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -39,167 +40,83 @@ function latestReading(books: Book[], progress: Record<string, Reading>) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Стена надписей                                                      */
+/* Первый экран                                                        */
 /* ------------------------------------------------------------------ */
 
-const inscriptions = [
-  'БЕССМЕРТИЕ НЕ ИСПРАВИТ ТОГО, КЕМ ТЫ СТАЛ',
-  'В ЭТОМ МИРЕ ДАЖЕ НЕБО МОЖЕТ ЛГАТЬ',
-  'НЕКОТОРЫЕ МЫСЛИ ЛУЧШЕ НЕ ДОЧИТЫВАТЬ',
-  'ТЫ ВЕДЬ ОСТАНЕШЬСЯ ЕЩЁ НА ГЛАВУ',
-  'Имена стёрты. Обещания действуют.',
-  'На полях — чужая версия событий.',
-  'Эту клятву некому отменить.',
-  'Рукопись пережила своих пророков.',
-];
-
-/** 216 фрагментов по краям; генератор детерминирован, чтобы SSR и клиент совпадали. */
-function makeFragments(books: Book[]) {
-  const words = Object.values(atmospheres).flatMap(item => item.themeWords);
-  const source = [...books.map(book => book.title), ...words, ...inscriptions];
-  let state = 68189;
-  const random = () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-  return Array.from({length: 216}, (_, i) => {
-    const edge = i % 4;
-    const layer = i % 3;
-    const r = random();
-    const x = edge === 0 ? -10 + random() * 108 : edge === 1 ? 74 + random() * 32 : edge === 2 ? -12 + random() * 110 : -14 + random() * 38;
-    const y = edge === 0 ? -6 + random() * 32 : edge === 2 ? 74 + random() * 32 : 12 + random() * 72;
-    const size = layer === 0 ? 11 + random() * 10 : layer === 1 ? 17 + random() * 21 : 28 + random() * 38;
-    const angle = i % 19 === 0 ? 90 : i % 13 === 0 ? -90 : -20 + random() * 40;
-    const opacity = layer === 0 ? .14 + r * .12 : layer === 1 ? .14 + r * .16 : .1 + r * .14;
-    return {
-      text: source[Math.floor(random() * source.length)],
-      layer,
-      script: i % 9 === 0,
-      red: i % 13 === 0,
-      style: {
-        left: `${x.toFixed(2)}%`,
-        top: `${y.toFixed(2)}%`,
-        '--turn': `${angle.toFixed(2)}deg`,
-        '--fragment-size': `${size.toFixed(1)}px`,
-        opacity: opacity.toFixed(2),
-      } as WallStyle,
-    };
-  });
-}
-
 export function LibraryHero({books, progress = {}}: {books: Book[]; progress?: Record<string, Reading>}) {
-  const wall = useRef<HTMLElement>(null);
+  const hero = useRef<HTMLElement>(null);
   const [paused, setPaused] = useState(false);
-  const fragments = useMemo(() => makeFragments(books), [books]);
+  const [kind, setKind] = useState<BackdropKind>('covers');
   const recent = latestReading(books, progress);
   const totalChapters = books.reduce((sum, book) => sum + (book.chapterCount || 0), 0);
   const recentBook = recent ? books.find(book => book.id === recent.id) : undefined;
 
-  useEffect(() => setPaused(readStore<boolean>('still-wall', false)), []);
-
-  // Мягкое смещение слоёв за курсором; отключается при reduced-motion, на тач-экранах и по кнопке.
   useEffect(() => {
-    const element = wall.current;
-    if (!element) return;
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const reset = () => {
-      element.style.setProperty('--drift-x', '0px');
-      element.style.setProperty('--drift-y', '0px');
-    };
-    if (paused || preference.matches || !window.matchMedia('(pointer:fine)').matches) {
-      reset();
-      return;
-    }
-    let frame = 0, x = 0, y = 0, tx = 0, ty = 0;
-    const tick = () => {
-      x += (tx - x) * .06;
-      y += (ty - y) * .06;
-      element.style.setProperty('--drift-x', `${x.toFixed(2)}px`);
-      element.style.setProperty('--drift-y', `${y.toFixed(2)}px`);
-      frame = Math.abs(tx - x) + Math.abs(ty - y) > .05 ? requestAnimationFrame(tick) : 0;
-    };
-    const move = (event: PointerEvent) => {
-      const rect = element.getBoundingClientRect();
-      tx = (event.clientX - rect.left - rect.width / 2) * .02;
-      ty = (event.clientY - rect.top - rect.height / 2) * .026;
-      if (!frame) frame = requestAnimationFrame(tick);
-    };
-    const leave = () => {
-      tx = 0;
-      ty = 0;
-      if (!frame) frame = requestAnimationFrame(tick);
-    };
-    const stop = () => {
-      if (preference.matches) {
-        cancelAnimationFrame(frame);
-        reset();
-      }
-    };
-    element.addEventListener('pointermove', move);
-    element.addEventListener('pointerleave', leave);
-    preference.addEventListener('change', stop);
-    return () => {
-      cancelAnimationFrame(frame);
-      element.removeEventListener('pointermove', move);
-      element.removeEventListener('pointerleave', leave);
-      preference.removeEventListener('change', stop);
-    };
-  }, [paused]);
+    setPaused(readStore<boolean>('still-wall', false));
+    const fromUrl = new URLSearchParams(window.location.search).get('bg') as BackdropKind | null;
+    const stored = readStore<BackdropKind>('backdrop', 'covers');
+    const next = fromUrl && BACKDROPS.some(item => item.key === fromUrl) ? fromUrl : stored;
+    if (BACKDROPS.some(item => item.key === next)) setKind(next);
+  }, []);
 
-  return <section ref={wall} className={`word-wall${paused ? ' wall-is-still' : ''}`} aria-labelledby="wall-title">
-    <div className="wall-decoration" aria-hidden="true">
-      {[0, 1, 2].map(layer => <div className={`wall-layer wall-layer-${layer}`} key={layer}>
-        {fragments.filter(fragment => fragment.layer === layer).map((fragment, index) => <span
-          key={index}
-          className={`wall-fragment${fragment.script ? ' wall-script' : ''}${fragment.red ? ' wall-red' : ''}`}
-          style={fragment.style}
-        >{fragment.text}</span>)}
-      </div>)}
-      <span className="wall-note wall-note-one">даже небо<br/><em>может лгать.</em></span>
-      <span className="wall-note wall-note-two">БЕССМЕРТИЕ<br/>НЕ ИСПРАВИТ<br/><b>ТОГО, КЕМ ТЫ СТАЛ.</b></span>
-      <span className="wall-note wall-note-three">ЕЩЁ<br/>ОДНА<br/><i>ГЛАВА.</i></span>
-      <span className="wall-note wall-note-four">на полях —<br/>чужая версия событий</span>
-      <span className="wall-vertical">НЕКОТОРЫЕ МЫСЛИ ЛУЧШЕ НЕ ДОЧИТЫВАТЬ</span>
-      <InkTrace className="wall-ink-one"/>
-      <InkTrace className="wall-ink-two"/>
-      <div className="wall-vignette"/>
+  function choose(next: BackdropKind) {
+    setKind(next);
+    writeStore('backdrop', next);
+    const url = new URL(window.location.href);
+    url.searchParams.set('bg', next);
+    window.history.replaceState(null, '', url);
+  }
+
+  return <section ref={hero} className={`hero hero-${kind}${paused ? ' hero-still' : ''}`} aria-labelledby="hero-title">
+    <div className="hero-backdrop">
+      {kind === 'covers' && <CoverWall books={books} paused={paused} host={hero}/>}
+      {kind === 'embers' && <Embers paused={paused}/>}
+      {kind === 'sigil' && <Sigil paused={paused} host={hero}/>}
+      <div className="hero-vignette"/>
     </div>
 
-    <div className="wall-center">
-      <p className="wall-kicker"><span>Независимая команда переводчиков</span></p>
-      <h1 id="wall-title" className="wall-title">
+    <div className="hero-center">
+      <p className="hero-kicker">Независимая команда переводчиков</p>
+      <h1 id="hero-title" className="hero-title">
         <span>Святые</span>
-        <span>Рабы<b className="wall-title-period">.</b></span>
+        <span>Рабы<b className="hero-title-period">.</b></span>
       </h1>
-      <p className="wall-hand">у каждого своя одержимость</p>
-      <p className="wall-description">Наша — переводить. {books.length} историй, которые не отпускают.</p>
-      <div className="wall-actions">
+      <p className="hero-description">Переводим китайские и английские веб-новеллы. {books.length} историй, {totalChapters.toLocaleString('ru-RU')} глав — и удобная читалка, которая помнит, где вы остановились.</p>
+      <div className="hero-actions">
         {recent && recentBook
           ? <>
             <Link className="button primary" href={`/read/${recent.id}/${recent.chapterId}`}><BookOpen size={18}/>Продолжить · глава {recent.number}</Link>
-            <Link href="#library" className="wall-secondary">{recentBook.title} <ArrowRight size={15}/></Link>
+            <Link href="#library" className="hero-secondary">{recentBook.title} <ArrowRight size={15}/></Link>
           </>
           : <>
             <Link className="button primary" href="#library"><BookOpen size={18}/>К переводам</Link>
-            <Link href="/about" className="wall-secondary">Кто за этим стоит <ArrowRight size={15}/></Link>
+            <Link href="/about" className="hero-secondary">Кто за этим стоит <ArrowRight size={15}/></Link>
           </>}
       </div>
     </div>
 
-    <div className="wall-bottomline">
-      <dl className="wall-stats">
+    <div className="hero-bottomline">
+      <dl className="hero-stats">
         <div><dt>новелл</dt><dd>{String(books.length).padStart(2, '0')}</dd></div>
         <div><dt>глав в наших ветках</dt><dd>{totalChapters.toLocaleString('ru-RU')}</dd></div>
         <div><dt>участников</dt><dd>{String(team.members.length).padStart(2, '0')}</dd></div>
       </dl>
       <button
-        className="wall-motion"
+        className="hero-motion"
         aria-pressed={paused}
         onClick={() => {
           setPaused(!paused);
           writeStore('still-wall', !paused);
         }}
       >{paused ? <Play size={13}/> : <Pause size={13}/>}<span>{paused ? 'Включить движение' : 'Остановить движение'}</span></button>
+    </div>
+
+    {/* Временный переключатель для выбора варианта — убрать после решения. */}
+    <div className="hero-switch" role="group" aria-label="Вариант фона">
+      <span>Вариант фона</span>
+      {BACKDROPS.map((item, index) => <button key={item.key} aria-pressed={kind === item.key} title={item.hint} onClick={() => choose(item.key)}>
+        <b>{index + 1}</b>{item.label}
+      </button>)}
     </div>
   </section>;
 }
