@@ -76,6 +76,8 @@ const siteJsonLd = JSON.stringify({
 export default function RootLayout({children}: {children: React.ReactNode}) {
   return <html lang="ru" suppressHydrationWarning>
     <head>
+      <meta name="google-site-verification" content="E9gIB0IqSE5NaVkppA-Q8HZbDISS37jqfS4tY7GXI0w"/>
+      <meta name="yandex-verification" content="086d177ea9853967"/>
       <script dangerouslySetInnerHTML={{__html: themeScript}}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html: siteJsonLd}}/>
       <link rel="preload" href="/fonts/Oswald-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/>
