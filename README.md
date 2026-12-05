@@ -1,5 +1,24 @@
 # Святые Рабы
 
+**Сайт команды:** [https://svyatye-raby.svyatye.workers.dev](https://svyatye-raby.svyatye.workers.dev/) · **Telegram:** [@passivkii](https://t.me/passivkii) · **RanobeLib:** [Святые Рабы](https://ranobelib.me/ru/team/68189--sviatye-raby)
+
+## Переводы в библиотеке
+
+- [Причудливый мир Дао](https://svyatye-raby.svyatye.workers.dev/novel/dao)
+- [Тайны Бессмертного Кукловода](https://svyatye-raby.svyatye.workers.dev/novel/puppet)
+- [Я загружен пассивными навыками](https://svyatye-raby.svyatye.workers.dev/novel/passive)
+- [Окутанные бездной глубины моря](https://svyatye-raby.svyatye.workers.dev/novel/sea)
+- [Восемнадцать уровней ада: Ложь здесь запрещена](https://svyatye-raby.svyatye.workers.dev/novel/hell)
+- [Я превзойду ГГ](https://svyatye-raby.svyatye.workers.dev/novel/mc)
+- [Бледные Огни](https://svyatye-raby.svyatye.workers.dev/novel/pale)
+- [Грехоторговец](https://svyatye-raby.svyatye.workers.dev/novel/sin)
+- [Кошмарный путь к бессмертию](https://svyatye-raby.svyatye.workers.dev/novel/nightmare)
+- [Неисправная Утопия](https://svyatye-raby.svyatye.workers.dev/novel/utopia)
+- [Гуйшэ: обитель призраков](https://svyatye-raby.svyatye.workers.dev/novel/ghost)
+- [Добродетельные сыны](https://svyatye-raby.svyatye.workers.dev/novel/sons)
+- [Пришествие Чжоу](https://svyatye-raby.svyatye.workers.dev/novel/zhou)
+- [Четверное расщепление](https://svyatye-raby.svyatye.workers.dev/novel/split)
+
 Русская библиотека 14 новелл команды. Vinext/React; размещение Cloudflare Workers через Sites. В проекте настоящие обложки, метаданные, проверенные оглавления и первые две полные текстовые главы каждого произведения.
 
 ## Что работает
